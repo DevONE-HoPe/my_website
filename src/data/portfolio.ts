@@ -15,7 +15,7 @@ type PortfolioSource = {
   image: string
   /** Дополнительные скриншоты для галереи в модалке. Первый кадр — image. */
   gallery?: string[]
-  /** Цена в рублях; null — по договорённости. */
+  /** Цена в рублях; null — по договорённости, 0 — сделано бесплатно. */
   priceRub: number | null
   tags: string[]
   category: PortfolioCategory
@@ -32,6 +32,12 @@ export type PortfolioItem = PortfolioText & {
 }
 
 const EN: Record<string, PortfolioText> = {
+  'pelmeni-danang': {
+    title: 'Frozen dumplings shop in Da Nang: Mini App',
+    summary: 'Telegram storefront: catalog, cart with upsells, delivery-zone map and an admin panel.',
+    description:
+      'A Telegram Mini App for a small home-made frozen food business in Da Nang: dumplings, vareniki, cutlets and sauces. Built for free to help the business grow. The customer browses the catalog by category, opens a product card with portion sizes, stock, filling, dough and nutrition facts, and adds it to the cart. The cart looks like a receipt and gently raises the order value: progress to free delivery and to a gift, quick +1 buttons and a sauce suggestion for the chosen dumplings. Checkout in four steps: delivery point on a Leaflet map with the delivery zone highlighted, geolocation or a Google Maps link, Grab or pickup; name and phone with validation for any country; delivery time based on opening hours; QR or cash payment. The order goes to the database, admins get a message in the bot and the customer gets a confirmation and order history. In the admin panel the owner manages orders and statuses, products, photos, categories and storefront texts, with JSON export and import. Backend: aiogram 3.x bot plus an aiohttp API in the same process; every request is verified by the Telegram initData signature and prices are recalculated on the server rather than trusted from the client. SQLite + SQLAlchemy + Alembic, Sentry error monitoring and Amplitude analytics.',
+  },
   'roblox-ms-autobuy': {
     title: 'Roblox autobuy via Microsoft',
     summary: 'Bulk Robux purchases through Microsoft: login, three captchas, payment and delivery — all automatic.',
@@ -154,6 +160,52 @@ const EN: Record<string, PortfolioText> = {
 }
 
 const items: PortfolioSource[] = [
+  {
+    id: 'pelmeni-danang',
+    ru: {
+      title: 'Магазин заморозки в Дананге: Mini App',
+      summary: 'Витрина в Telegram: каталог, корзина с допродажами, карта зоны доставки и админка.',
+      description:
+        'Telegram Mini App для небольшого бизнеса домашней заморозки во Вьетнаме: пельмени, вареники, котлеты и соусы. Сделал бесплатно, чтобы помочь бизнесу вырасти. Покупатель листает каталог по категориям, открывает карточку с фасовкой, остатком, начинкой, тестом и КБЖУ и кладёт товар в корзину. Корзина оформлена как чек и мягко поднимает сумму заказа: прогресс до бесплатной доставки и до подарка, быстрые кнопки «+1» и подсказка соуса к выбранным пельменям. Оформление в четыре шага: точка доставки на карте Leaflet с подсвеченной зоной, геолокация или ссылка из Google Maps, Grab или самовывоз; имя и телефон с проверкой номера любой страны; время с учётом графика работы; оплата по QR или наличными. Заказ сохраняется в базе, админам приходит сообщение в бот, покупателю — подтверждение и история заказов. В админке владелец ведёт заказы и статусы, товары, фото, категории и тексты витрины, есть экспорт и импорт в JSON. Бэкенд — бот на aiogram 3.x и API на aiohttp в одном процессе; каждый запрос проверяется по подписи Telegram initData, а цены пересчитываются на сервере, а не берутся от клиента. SQLite + SQLAlchemy + Alembic, мониторинг ошибок в Sentry и аналитика в Amplitude.',
+    },
+    en: EN['pelmeni-danang'],
+    image: 'pelmeni_danang/cover.webp',
+    gallery: [
+      'pelmeni_danang/01_home.webp',
+      'pelmeni_danang/02_menu.webp',
+      'pelmeni_danang/03_catalog.webp',
+      'pelmeni_danang/04_product.webp',
+      'pelmeni_danang/05_product_info.webp',
+      'pelmeni_danang/06_nutrition.webp',
+      'pelmeni_danang/07_upsell.webp',
+      'pelmeni_danang/08_sauces.webp',
+      'pelmeni_danang/09_empty_cart.webp',
+      'pelmeni_danang/10_orders.webp',
+      'pelmeni_danang/11_cart.webp',
+      'pelmeni_danang/12_cart_bonus.webp',
+      'pelmeni_danang/13_cart_sauce.webp',
+      'pelmeni_danang/14_delivery_map.webp',
+      'pelmeni_danang/15_delivery.webp',
+      'pelmeni_danang/16_contacts.webp',
+      'pelmeni_danang/17_payment.webp',
+      'pelmeni_danang/18_review.webp',
+    ],
+    priceRub: 0,
+    tags: [
+      'React',
+      'Vite',
+      'Telegram Mini App',
+      'aiogram 3.x',
+      'aiohttp',
+      'SQLAlchemy',
+      'SQLite',
+      'Alembic',
+      'Leaflet',
+      'Sentry',
+      'Amplitude',
+    ],
+    category: 'bot',
+  },
   {
     id: 'roblox-ms-autobuy',
     ru: {
@@ -576,6 +628,7 @@ function toUsd(rub: number) {
 
 function formatPrice(rub: number | null, lang: Lang) {
   if (rub === null) return lang === 'ru' ? 'По договорённости' : 'On request'
+  if (rub === 0) return lang === 'ru' ? 'Бесплатно' : 'Free'
   return lang === 'ru'
     ? `${rub.toLocaleString('ru-RU')} ₽`
     : `$${toUsd(rub).toLocaleString('en-US')}`
